@@ -6,6 +6,11 @@
 <pre id="status">wait</pre>
 <pre id="out" style="white-space:pre-wrap;font-size:12px"></pre>
 <script>
+window.addEventListener('load', () => {
+  const st = document.getElementById('status');
+  const api = (navigator.clipboard && navigator.clipboard.readText) ? 'api' : 'no-api';
+  st.textContent = 'js-ok secure=' + window.isSecureContext + ' clipboard=' + api;
+});
 let all = '';
 function show(n) {
   const s = all.slice(-n);
