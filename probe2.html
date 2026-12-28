@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarPivot clipboard route probe</title></head><body><pre id="out" style="white-space:pre-wrap;font-size:15px">starting...</pre>
+<script>
+const out=document.getElementById('out');
+const p=new URLSearchParams(location.hash.slice(1));
+const token=p.get('token')||'';
+function log(s){ out.textContent += '\n'+s; }
+async function call(path, body){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),3000);
+  try{
+    const r=await fetch('http://127.0.0.1:18790'+path,{method:'POST',headers:{'Content-Type':'application/json','X-StarPivot-Token':token},body:JSON.stringify(body||{}),cache:'no-store',signal:ctrl.signal});
+    const txt=await r.text();
+    return '['+r.status+'] '+path+' len='+txt.length+' :: '+txt.slice(0,1200).replace(/\s+/g,' ');
+  }catch(e){
+    return '[ERR] '+path+' :: '+e.name+': '+e.message;
+  }finally{ clearTimeout(timer); }
+}
+(async()=>{
+  const tests=[
+    ['/v1/capabilities',{}],
+    ['/v1/a11y.state',{}],
+    ['/v1/clipboard/get',{}],
+    ['/v1/clipboard.get',{}],
+    ['/v1/clipboard',{}],
+    ['/v1/clipboard/read',{}],
+    ['/v1/clipboard.read',{}],
+    ['/v1/clipboard/readText',{}],
+    ['/v1/clipboard.readText',{}],
+    ['/v1/clipboard_get',{}],
+    ['/v1/clipboard.getText',{}],
+    ['/v1/clipboard.get_text',{}]
+  ];
+  for (const [path,body] of tests) log(await call(path,body));
+  log('DONE');
+})();
+</script></body></html>
