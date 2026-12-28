@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>clipboard bridge</title></head>
+<body style="font-size:16px;margin:10px">
+<p><button id="read" onclick="readClip()" style="font-size:20px;padding:8px 18px">readclip</button></p>
+<p><button onclick="show(1000)">last1k</button> <button onclick="show(4000)">last4k</button> <button onclick="show(12000)">last12k</button> <button onclick="showAll()">all</button> <button onclick="showFirst(12000)">first12k</button></p>
+<pre id="status">wait</pre>
+<pre id="out" style="white-space:pre-wrap;font-size:12px"></pre>
+<script>
+window.addEventListener('load', () => {
+  const st = document.getElementById('status');
+  const api = (navigator.clipboard && navigator.clipboard.readText) ? 'api' : 'no-api';
+  st.textContent = 'js-ok secure=' + window.isSecureContext + ' clipboard=' + api;
+});
+let all = '';
+function show(n) {
+  const s = all.slice(-n);
+  document.getElementById('out').textContent = s;
+  document.getElementById('status').textContent = 'total=' + all.length + ' shown=' + s.length;
+}
+function showAll() {
+  document.getElementById('out').textContent = all;
+  document.getElementById('status').textContent = 'total=' + all.length + ' shownAll=' + all.length;
+}
+function showFiltered(q) {
+  const lines = all.split('\n');
+  const hits = lines.filter(l => l.includes(q));
+  document.getElementById('out').textContent = hits.join('\n');
+  document.getElementById('status').textContent = 'total=' + all.length + ' filtered=' + hits.length;
+}
+function showFirst(n) {
+  const s = all.slice(0, n);
+  document.getElementById('out').textContent = s;
+  document.getElementById('status').textContent = 'total=' + all.length + ' shownFirst=' + s.length;
+}
+async function readClip() {
+  try {
+    all = await navigator.clipboard.readText();
+    show(4000);
+  } catch (e) {
+    document.getElementById('status').textContent = 'ERR clipboard: ' + e;
+  }
+}
+</script>
+</body></html>
