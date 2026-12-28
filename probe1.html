@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarPivot endpoint probe</title></head><body><pre id="out" style="white-space:pre-wrap;font-size:16px">starting...</pre>
+<script>
+const out=document.getElementById('out');
+const p=new URLSearchParams(location.hash.slice(1));
+const token=p.get('token')||'';
+function log(s){ out.textContent += '\n'+s; }
+async function jpost(api, body){
+  const t0=performance.now();
+  try{
+    const r=await fetch('http://127.0.0.1:18790'+api,{method:'POST',headers:{'Content-Type':'application/json','X-StarPivot-Token':token},body:JSON.stringify(body||{}),cache:'no-store'});
+    const txt=await r.text();
+    return api+' -> HTTP '+r.status+' ('+Math.round(performance.now()-t0)+'ms) len='+txt.length+'\n'+txt.slice(0,800);
+  }catch(e){ return api+' -> FETCH ERROR '+e.name+': '+e.message; }
+}
+(async()=>{
+  const tests=[
+    ['/v1/clipboard/get',{}],
+    ['/v1/clipboard',{}],
+    ['/v1/clipboard/read',{}],
+    ['/v1/clipboard/getText',{}],
+    ['/v1/clipboard/get_text',{}],
+    ['/v1/a11y/snapshot',{}],
+    ['/v1/a11y/windows',{}],
+    ['/v1/file/read',{path:'/data/storage/el2/base/haps/entry/files/fwprep.log'}],
+    ['/v1/log/query',{}]
+  ];
+  for (const [api,body] of tests) log(await jpost(api,body));
+})();
+</script></body></html>
