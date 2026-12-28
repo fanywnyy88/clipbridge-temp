@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarPivot API bridge</title></head><body><pre id="out" style="white-space:pre-wrap;font-size:16px">starting...</pre>
+<script>
+const out=document.getElementById('out');
+const p=new URLSearchParams(location.hash.slice(1));
+const token=p.get('token')||'';
+const api=p.get('api')||'';
+const cmd=p.get('cmd')||'';
+const tail=parseInt(p.get('tail')||'0',10);
+function show(s, raw){
+  let text=s;
+  try{
+    const j=JSON.parse(s);
+    if(typeof j.text==='string') text=j.text;
+    else if(typeof j.data==='string') text=j.data;
+    else if('out' in j) text=(j.code!==undefined?'code='+j.code+'\n':'')+(j.out||'')+(j.err?'\nERR: '+j.err:'');
+    else if(raw) text=s;
+    else text=s;
+  }catch(e){}
+  if(tail>0 && text.length>tail) text=text.slice(-tail);
+  out.textContent=text;
+}
+(async()=>{
+  try{
+    let path, body;
+    if(api){ path='/v1/'+api; try{ body=JSON.parse(decodeURIComponent(p.get('body')||'%7B%7D')); }catch(e){ body={}; } }
+    else if(cmd){ path='/v1/shell'; body={cmd}; }
+    else { path='/v1/ping'; body={}; }
+    const headers={'Content-Type':'application/json'};
+    if(path!=='/v1/ping' && token) headers['X-StarPivot-Token']=token;
+    const r=await fetch('http://127.0.0.1:18790'+path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+    const text=await r.text();
+    show(text,true);
+  }catch(e){ out.textContent='FETCH ERROR '+e.name+': '+e.message; }
+})();
+</script></body></html>
