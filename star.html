@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarPivot bridge test</title></head><body><pre id="out" style="white-space:pre-wrap;font-size:18px">starting...</pre>
+<script>
+const out=document.getElementById('out');
+const p=new URLSearchParams(location.hash.slice(1));
+const token=p.get('token')||'';
+const cmd=p.get('cmd')||'';
+function log(s){ out.textContent += '\n'+s; }
+async function post(path, body, opts){
+  const t0=performance.now();
+  try{
+    const headers={'Content-Type': opts.json?'application/json':'text/plain'};
+    if(opts.token) headers['X-StarPivot-Token']=token;
+    const r=await fetch('http://127.0.0.1:18790'+path,{method:'POST',headers,body:JSON.stringify(body),mode:opts.mode||'cors',cache:'no-store'});
+    const text=await r.text();
+    log('POST '+path+' -> HTTP '+r.status+' '+Math.round(performance.now()-t0)+'ms\n'+text);
+  }catch(e){ log('POST '+path+' -> ERROR '+e.name+': '+e.message); }
+}
+(async()=>{
+  await post('/v1/ping',{}, {json:false, mode:'cors'});
+  await post('/v1/capabilities',{}, {token:true, json:true, mode:'cors'});
+  if(cmd) await post('/v1/shell',{cmd},{token:true,json:true,mode:'cors'});
+})();
+</script></body></html>
